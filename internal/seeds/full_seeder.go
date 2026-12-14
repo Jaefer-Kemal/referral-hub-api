@@ -61,6 +61,7 @@ func SeedAll(db *gorm.DB) error {
 		&entity.ReferralAccess{},
 		&entity.CapacityOverride{},
 		&entity.SystemConfig{},
+		&entity.InAppNotification{},
 		&entity.SchedulerCheckpoint{},
 		&entity.JobCheckpoint{},
 		&entity.ReferralRedirection{},

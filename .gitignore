@@ -76,3 +76,7 @@ commit.sh
 FRONTEND_DOCTOR_RECEPTIONIST.md
 PRESENTATION_BRIEF.md
 
+
+# Local run files
+dump.rdb
+*.pid

@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -173,7 +174,7 @@ func Register(router *gin.Engine, db *gorm.DB, redisClient *redis.Client, cfg co
 		// Auth (public)
 		authRoutes := v1.Group("/auth")
 		{
-			authRoutes.POST("/login", middleware.RateLimiter(redisClient, 10, time.Minute), authHandler.Login)
+			authRoutes.POST("/login", middleware.RateLimiter(redisClient, loginAttemptsPerMinute(), time.Minute), authHandler.Login)
 			authRoutes.POST("/mfa/verify", middleware.RequireMFAPending(tokenBlacklist, userRepo), authHandler.VerifyOTP)
 			authRoutes.POST("/refresh", authHandler.Refresh)
 			authRoutes.POST("/logout", authHandler.Logout)
@@ -602,4 +603,13 @@ func Register(router *gin.Engine, db *gorm.DB, redisClient *redis.Client, cfg co
 			internalPush.POST("/push", pushHandler.PushToUser)
 		}
 	}
+}
+
+// loginAttemptsPerMinute is how many sign-in attempts one IP may make per minute.
+// Defaults to 10; LOGIN_RATE_LIMIT can raise it for automated test runs.
+func loginAttemptsPerMinute() int {
+	if v, err := strconv.Atoi(os.Getenv("LOGIN_RATE_LIMIT")); err == nil && v > 0 {
+		return v
+	}
+	return 10
 }

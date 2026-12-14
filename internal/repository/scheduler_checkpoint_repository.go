@@ -99,12 +99,14 @@ func (r *schedulerCheckpointRepository) AcquireLease(ctx context.Context, hospit
 		WHERE scheduler_checkpoints.lease_expires_at IS NULL
 		   OR scheduler_checkpoints.lease_expires_at < NOW()
 		RETURNING id`
-	var id uuid.UUID
-	err := r.db.WithContext(ctx).Raw(query, hospitalID, departmentID, leaseHolder, expiresAt).Scan(&id).Error
+	// Scan into a struct: GORM treats a bare uuid.UUID ([16]byte) as a byte slice
+	// and fails with "converting string to a uint8".
+	var row struct{ ID string }
+	err := r.db.WithContext(ctx).Raw(query, hospitalID, departmentID, leaseHolder, expiresAt).Scan(&row).Error
 	if err != nil {
 		return false, err
 	}
-	// Empty UUID -> ON CONFLICT matched but the WHERE filter rejected the
+	// No row -> ON CONFLICT matched but the WHERE filter rejected the
 	// update (lease still active). That's a clean "busy" signal.
-	return id != uuid.Nil, nil
+	return row.ID != "", nil
 }
