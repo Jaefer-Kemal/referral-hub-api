@@ -1,34 +1,49 @@
 # Render Blueprint for the public, read-only demo.
-# Secrets marked "sync: false" are entered by you in the Render dashboard.
+# You enter the values marked "sync: false" in the Render dashboard; Render generates the rest.
+# On first start with an empty database, scripts/demo-start.sh loads the demo data.
+# After that the data is kept; restarts never reset it.
 services:
   - type: web
     name: referral-hub-api
     runtime: docker
     plan: free
+    region: frankfurt
+    dockerCommand: ./demo-start.sh
+    healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
+      - key: DATABASE_URL # Neon connection string, with ?sslmode=require
         sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
           name: referral-hub-redis
           property: connectionString
+      - key: ALLOWED_ORIGINS # the front end's address, e.g. https://referral-hub-demo.vercel.app
+        sync: false
+      - key: SEED_USER_PASSWORD # password of every sample account; the front end needs the same value
+        sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: PATIENT_AES_KEY
-        sync: false
+      - key: OTP_HASH_SECRET
+        generateValue: true
+      - key: WS_PUSH_SECRET
+        generateValue: true
+      - key: PATIENT_AES_KEY # must be 32 bytes, base64; Render's generated value is 256-bit base64
+        generateValue: true
       - key: PATIENT_HMAC_KEY
-        sync: false
-      - key: ALLOWED_ORIGINS
-        sync: false
+        generateValue: true
       - key: DEMO_READ_ONLY
         value: "true"
-      - key: SEED_DB
+      - key: DEMO_BOOTSTRAP
         value: "true"
-      - key: SEED_USER_PASSWORD
-        sync: false
+      - key: DEMO_SAMPLE_SCORES
+        value: "true"
+      - key: SEED_DB
+        value: "false"
 
   - type: keyvalue
     name: referral-hub-redis
     plan: free
+    region: frankfurt
+    maxmemoryPolicy: allkeys-lru
     ipAllowList: []
