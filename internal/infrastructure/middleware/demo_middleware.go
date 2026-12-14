@@ -13,6 +13,9 @@ var demoAllowedWrites = map[string]bool{
 	"/api/v1/auth/login":   true,
 	"/api/v1/auth/refresh": true,
 	"/api/v1/auth/logout":  true,
+	// The demo scorer is a pure function (no database writes); the API calls it over HTTP.
+	"/demo-ml/score":    true,
+	"/demo-ml/feedback": true,
 }
 
 // ReadOnlyDemo turns the whole API read-only when DEMO_READ_ONLY=true.

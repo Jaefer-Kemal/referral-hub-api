@@ -168,6 +168,15 @@ func Register(router *gin.Engine, db *gorm.DB, redisClient *redis.Client, cfg co
 	inAppNotifHandler := handlers.NewInAppNotificationHandler(inAppNotifUseCase)
 	adminConfigHandler := handlers.NewAdminConfigHandler(adminConfigUseCase)
 
+	// Demo stand-in for the Python scoring service. Point ML_SERVICE_BASE_URL at
+	// http://localhost:<PORT>/demo-ml to use it. Off unless DEMO_SAMPLE_SCORES=true.
+	if os.Getenv("DEMO_SAMPLE_SCORES") == "true" {
+		demoML := handlers.NewDemoMLHandler()
+		router.GET("/demo-ml/health", demoML.Health)
+		router.POST("/demo-ml/score", demoML.Score)
+		router.POST("/demo-ml/feedback", demoML.Feedback)
+	}
+
 	// ---- API v1 Routes ----
 	v1 := router.Group("/api/v1")
 	{

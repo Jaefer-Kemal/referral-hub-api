@@ -206,6 +206,13 @@ func (u *mlUseCase) shouldScoreReferral(ref *entity.Referral, force bool) bool {
 	if ref.Status == entity.StatusSubmitted {
 		return true
 	}
+	// Scoring runs in the background. If a liaison officer opens the referral before
+	// the scorer starts (common when the ML service is waking up), the status has
+	// already moved on; without this the referral would stay PENDING forever and
+	// could never be accepted.
+	if ref.MLStatus == entity.MLStatusPending && isMLScorableReferralStatus(ref.Status) {
+		return true
+	}
 	// Recover referrals stuck FAILED when status is scorable.
 	// If status is PENDING, we wait for timeout to transition it to FAILED before allowing rerun.
 	if ref.MLStatus == entity.MLStatusFailed {
