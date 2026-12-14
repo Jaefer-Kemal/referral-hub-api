@@ -1,0 +1,34 @@
+# Render Blueprint for the public, read-only demo.
+# Secrets marked "sync: false" are entered by you in the Render dashboard.
+services:
+  - type: web
+    name: referral-hub-api
+    runtime: docker
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: referral-hub-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PATIENT_AES_KEY
+        sync: false
+      - key: PATIENT_HMAC_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DEMO_READ_ONLY
+        value: "true"
+      - key: SEED_DB
+        value: "true"
+      - key: SEED_USER_PASSWORD
+        sync: false
+
+  - type: keyvalue
+    name: referral-hub-redis
+    plan: free
+    ipAllowList: []

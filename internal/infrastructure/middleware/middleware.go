@@ -3,6 +3,8 @@ package middleware
 import (
 	"log"
 	"net/http"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -55,10 +57,27 @@ func RecoveryMiddleware() gin.HandlerFunc {
 	})
 }
 
+// CORS allows browser requests only from the origins listed in ALLOWED_ORIGINS
+// (comma-separated, e.g. "https://referral-hub-web.vercel.app"). When the list is
+// empty, only localhost is allowed, for local development.
 func CORS() gin.HandlerFunc {
+	allowed := map[string]bool{}
+	for _, origin := range strings.Split(os.Getenv("ALLOWED_ORIGINS"), ",") {
+		origin = strings.TrimRight(strings.TrimSpace(origin), "/")
+		if origin != "" {
+			allowed[origin] = true
+		}
+	}
+
 	cfg := cors.Config{
 		AllowOriginFunc: func(origin string) bool {
-			return true // Allow all origins dynamically while safely supporting credentials
+			if allowed[origin] {
+				return true
+			}
+			if len(allowed) == 0 {
+				return strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:")
+			}
+			return false
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},

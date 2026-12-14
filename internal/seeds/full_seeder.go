@@ -25,7 +25,7 @@ var defaultHash = "" // Will be initialized in SeedAll
 func SeedAll(db *gorm.DB) error {
 	log.Println("Starting full database seeding...")
 	ctx := context.Background()
-	defaultHash = generateHash("password123")
+	defaultHash = generateHash(seedPassword())
 
 	// 0. Clean up legacy UUID mismatches and AutoMigrate
 	db.Exec("DROP TABLE IF EXISTS referral_outcomes CASCADE;")
@@ -473,4 +473,13 @@ func seedNetworks(ctx context.Context, db *gorm.DB) error {
 		}
 	}
 	return nil
+}
+
+// seedPassword is the password given to every sample account.
+// Set SEED_USER_PASSWORD on any public deployment; "password123" is for local development.
+func seedPassword() string {
+	if p := os.Getenv("SEED_USER_PASSWORD"); p != "" {
+		return p
+	}
+	return "password123"
 }

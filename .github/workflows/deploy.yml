@@ -1,9 +1,8 @@
 name: Deploy to Google Cloud Run
 
+# Manual only: the project now deploys on Render (see render.yaml).
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 env:
   PROJECT_ID: alert-weaver-490908-t7

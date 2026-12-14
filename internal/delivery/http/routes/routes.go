@@ -173,7 +173,7 @@ func Register(router *gin.Engine, db *gorm.DB, redisClient *redis.Client, cfg co
 		// Auth (public)
 		authRoutes := v1.Group("/auth")
 		{
-			authRoutes.POST("/login", middleware.RateLimiter(redisClient, 100, time.Minute), authHandler.Login)
+			authRoutes.POST("/login", middleware.RateLimiter(redisClient, 10, time.Minute), authHandler.Login)
 			authRoutes.POST("/mfa/verify", middleware.RequireMFAPending(tokenBlacklist, userRepo), authHandler.VerifyOTP)
 			authRoutes.POST("/refresh", authHandler.Refresh)
 			authRoutes.POST("/logout", authHandler.Logout)

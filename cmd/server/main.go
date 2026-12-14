@@ -113,13 +113,19 @@ func main() {
 		middleware.RecoveryMiddleware(),
 		middleware.ErrorHandlingMiddleware(),
 		middleware.CORS(),
+		middleware.ReadOnlyDemo(),
 	)
 
 	// Seeder Logic
 	var count int64
 	db.Table("system_configs").Count(&count)
-	if count == 0 || os.Getenv("SEED_DB") == "true" {
-		log.Println("Initializing database seed...")
+	// Sample data (hospitals, staff accounts, patients) is loaded only when asked for,
+	// so a fresh production database never gets accounts with a known password.
+	if count == 0 && os.Getenv("SEED_DB") != "true" {
+		log.Println("The database has no system settings yet. Set SEED_DB=true once to load sample data.")
+	}
+	if os.Getenv("SEED_DB") == "true" {
+		log.Println("SEED_DB=true: loading sample data...")
 		// Import the seeds package
 		if err := seeds.SeedAll(db); err != nil {
 			log.Fatalf("Failed to seed database: %v", err)
