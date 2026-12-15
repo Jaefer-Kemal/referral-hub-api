@@ -168,6 +168,7 @@ func (r *triageRepository) ListTriageQueueFiltered(ctx context.Context, filter i
 		Preload("Referral").
 		Preload("Referral.Patient").
 		Preload("Referral.ReferralForm").
+		Preload("Referral.SenderHospital").
 		Order(orderExpr).
 		Limit(limit).
 		Offset(offset).

@@ -846,6 +846,23 @@ func (r *referralRepository) UpdateFields(ctx context.Context, referralID uuid.U
 	return r.db.WithContext(ctx).Model(&entity.Referral{}).Where("id = ?", referralID).Updates(updates).Error
 }
 
+// acceptedFamilyStatuses are the statuses a referral can only reach after the
+// receiving hospital accepted it.
+var acceptedFamilyStatuses = []entity.ReferralStatus{
+	entity.StatusAccepted,
+	entity.StatusScheduled,
+	entity.StatusCompleted,
+}
+
+// notYetSentStatuses are referrals still at the referring hospital.
+var notYetSentStatuses = []entity.ReferralStatus{
+	entity.StatusDraft,
+	entity.StatusSubmitted,
+	entity.StatusUnderLiaisonReview,
+	entity.StatusNeedRevision,
+	entity.StatusRejectedByLiaison,
+}
+
 func (r *referralRepository) GetMohDashboardSummary(ctx context.Context, filter irepository.MohAnalyticsFilter) (*irepository.MohDashboardSummary, error) {
 	type row struct {
 		TotalReferrals      int64
@@ -860,13 +877,13 @@ func (r *referralRepository) GetMohDashboardSummary(ctx context.Context, filter 
 	query := r.db.WithContext(ctx).Model(&entity.Referral{}).
 		Select(`
 			COUNT(*) AS total_referrals,
-			COUNT(*) FILTER (WHERE referrals.status = ?) AS total_accepted,
+			COUNT(*) FILTER (WHERE referrals.status IN ?) AS total_accepted,
 			COUNT(*) FILTER (WHERE referrals.status IN ?) AS total_rejected,
 			COUNT(*) FILTER (WHERE admitted.admitted_at IS NOT NULL) AS total_admitted,
 			COALESCE(AVG(referrals.ml_severity_score), 0) AS average_ml_severity,
 			COALESCE(AVG(EXTRACT(EPOCH FROM (admitted.admitted_at - referrals.created_at))/3600), 0) AS average_turnaround_hr
 		`,
-			entity.StatusAccepted,
+			acceptedFamilyStatuses,
 			[]entity.ReferralStatus{
 				entity.StatusRejectedByLiaison,
 				entity.StatusRejectedBySpecialist,
@@ -887,9 +904,11 @@ func (r *referralRepository) GetMohDashboardSummary(ctx context.Context, filter 
 		return nil, err
 	}
 
+	// Share of decided referrals that were accepted. Drafts and referrals
+	// still in review have no outcome yet, so they are left out.
 	acceptanceRate := 0.0
-	if rw.TotalReferrals > 0 {
-		acceptanceRate = (float64(rw.TotalAccepted) / float64(rw.TotalReferrals)) * 100
+	if decided := rw.TotalAccepted + rw.TotalRejected; decided > 0 {
+		acceptanceRate = (float64(rw.TotalAccepted) / float64(decided)) * 100
 	}
 
 	return &irepository.MohDashboardSummary{
@@ -917,7 +936,7 @@ func (r *referralRepository) GetMohReferralTrends(ctx context.Context, filter ir
 		Select(`
 			DATE_TRUNC(?, referrals.created_at) AS period,
 			COUNT(*) AS total_referrals,
-			COUNT(*) FILTER (WHERE referrals.status = ?) AS accepted_referrals,
+			COUNT(*) FILTER (WHERE referrals.status IN ?) AS accepted_referrals,
 			COUNT(*) FILTER (WHERE referrals.status IN ?) AS rejected_referrals,
 			COUNT(*) FILTER (
 				WHERE LOWER(COALESCE(referral_forms.reason_for_referral_category, '')) = 'emergency'
@@ -925,7 +944,7 @@ func (r *referralRepository) GetMohReferralTrends(ctx context.Context, filter ir
 			) AS emergency_referrals
 		`,
 			granularity,
-			entity.StatusAccepted,
+			acceptedFamilyStatuses,
 			[]entity.ReferralStatus{
 				entity.StatusRejectedByLiaison,
 				entity.StatusRejectedBySpecialist,
@@ -981,7 +1000,7 @@ func (r *referralRepository) GetMohHospitalLoad(ctx context.Context, filter irep
 			hospitals.tier_level AS tier_level,
 			hospitals.region AS region,
 			COUNT(*) AS total_received,
-			COUNT(*) FILTER (WHERE referrals.status = ?) AS total_accepted,
+			COUNT(*) FILTER (WHERE referrals.status IN ?) AS total_accepted,
 			COUNT(*) FILTER (WHERE referrals.status IN ?) AS total_rejected,
 			CASE
 				WHEN COUNT(*) = 0 THEN 0
@@ -989,7 +1008,7 @@ func (r *referralRepository) GetMohHospitalLoad(ctx context.Context, filter irep
 			END AS rejection_rate,
 			COALESCE(AVG(referrals.ml_severity_score), 0) AS average_severity
 		`,
-			entity.StatusAccepted,
+			acceptedFamilyStatuses,
 			[]entity.ReferralStatus{
 				entity.StatusRejectedByLiaison,
 				entity.StatusRejectedBySpecialist,
@@ -1002,7 +1021,9 @@ func (r *referralRepository) GetMohHospitalLoad(ctx context.Context, filter irep
 			},
 		).
 		Joins("JOIN hospitals ON hospitals.id = referrals.target_hospital_id").
-		Where("referrals.is_archived = false")
+		Where("referrals.is_archived = false").
+		// Only referrals that actually reached the receiving hospital.
+		Where("referrals.status NOT IN ?", notYetSentStatuses)
 
 	if filter.From != nil {
 		query = query.Where("referrals.created_at >= ?", *filter.From)

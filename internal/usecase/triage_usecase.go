@@ -214,6 +214,9 @@ func (u *triageUseCase) mapQueueToListItem(q *entity.TriageQueue, ref *entity.Re
 	}
 	if ref != nil {
 		item.ReferralStatus = string(ref.Status)
+		if ref.SenderHospital != nil {
+			item.ReferringHospitalName = ref.SenderHospital.Name
+		}
 		if ref.Patient != nil {
 			item.PatientID = ref.Patient.ID
 			_ = ref.Patient.DecryptFields(u.cryptoSvc)

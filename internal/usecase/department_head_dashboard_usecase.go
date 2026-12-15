@@ -13,6 +13,7 @@ import (
 
 	"Hospital-Referral-System/internal/delivery/http/dto"
 	"Hospital-Referral-System/internal/domain/entity"
+	"Hospital-Referral-System/internal/infrastructure/crypto"
 	irepository "Hospital-Referral-System/internal/domain/interfaces/repository"
 	iusecase "Hospital-Referral-System/internal/domain/interfaces/usecase"
 )
@@ -26,6 +27,8 @@ type departmentHeadDashboardUseCase struct {
 	userRepo     irepository.UserRepository
 	deptRepo     irepository.DepartmentRepository
 	auditRepo    irepository.AuditLogRepository
+	// cryptoSvc decrypts patient names for the "top waiting" list.
+	cryptoSvc *crypto.PatientCryptoService
 }
 
 // NewDepartmentHeadDashboardUseCase wires the dept-head dashboard
@@ -41,6 +44,7 @@ func NewDepartmentHeadDashboardUseCase(
 	userRepo irepository.UserRepository,
 	deptRepo irepository.DepartmentRepository,
 	auditRepo irepository.AuditLogRepository,
+	cryptoSvc *crypto.PatientCryptoService,
 ) iusecase.DepartmentHeadDashboardUseCase {
 	return &departmentHeadDashboardUseCase{
 		capacityUC:   capacityUC,
@@ -51,6 +55,7 @@ func NewDepartmentHeadDashboardUseCase(
 		userRepo:     userRepo,
 		deptRepo:     deptRepo,
 		auditRepo:    auditRepo,
+		cryptoSvc:    cryptoSvc,
 	}
 }
 
@@ -292,6 +297,9 @@ func (u *departmentHeadDashboardUseCase) GetPriorityBuckets(ctx context.Context,
 		if candidates[i].ref != nil {
 			item.CreatedAt = candidates[i].ref.CreatedAt
 			item.WaitingDays = int(time.Since(candidates[i].ref.CreatedAt).Hours() / 24)
+			if p := candidates[i].ref.Patient; p != nil && u.cryptoSvc != nil && p.FirstNamePlain == "" {
+				_ = p.DecryptFields(u.cryptoSvc)
+			}
 			if candidates[i].ref.Patient != nil {
 				item.PatientName = strings.TrimSpace(fmt.Sprintf("%s %s", candidates[i].ref.Patient.FirstNamePlain, candidates[i].ref.Patient.LastNamePlain))
 			}

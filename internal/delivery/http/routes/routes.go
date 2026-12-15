@@ -117,7 +117,7 @@ func Register(router *gin.Engine, db *gorm.DB, redisClient *redis.Client, cfg co
 	arrivalUseCase := usecase.NewArrivalUseCase(db, triageRepo, referralRepo, userRepo, referralAccessRepo, clinicalRepo, auditLogRepo, inAppNotifUseCase, notifUseCase)
 	clinicalUseCase := usecase.NewClinicalUseCase(db, referralRepo, clinicalRepo, outcomeRepo, referralAccessRepo, auditLogRepo, inAppNotifUseCase)
 	capacityManagementUseCase := usecase.NewCapacityManagementUseCase(scheduleRepo, overrideRepo, departmentRepo, configRepo, auditLogRepo, inAppNotifUseCase, triageRepo, schedUseCase)
-	departmentHeadDashboardUseCase := usecase.NewDepartmentHeadDashboardUseCase(capacityManagementUseCase, schedUseCase, triageRepo, referralRepo, overrideRepo, userRepo, departmentRepo, auditLogRepo)
+	departmentHeadDashboardUseCase := usecase.NewDepartmentHeadDashboardUseCase(capacityManagementUseCase, schedUseCase, triageRepo, referralRepo, overrideRepo, userRepo, departmentRepo, auditLogRepo, cryptoSvc)
 	adminConfigUseCase := usecase.NewAdminConfigUseCase(configRepo, auditLogRepo, inAppNotifUseCase)
 	dailyWeightUseCase := usecase.NewDailyWeightUseCase(configRepo, triageRepo, auditLogRepo)
 	schedulerServiceUseCase := usecase.NewSchedulerServiceUseCase(checkpointRepo, configRepo, schedUseCase)

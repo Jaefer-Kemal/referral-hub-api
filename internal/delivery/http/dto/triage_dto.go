@@ -34,10 +34,12 @@ type TriageListItem struct {
 	ConditionAtReferral string     `json:"condition_at_referral"`
 	DepartmentID        uuid.UUID  `json:"department_id"`
 	DepartmentName      string     `json:"department_name"`
-	HasDoctorAssigned   bool       `json:"has_doctor_assigned"`
-	AssignedDoctorID    *uuid.UUID `json:"assigned_doctor_id,omitempty"`
-	AssignedDoctorName  string     `json:"assigned_doctor_name,omitempty"`
-	CreatedAt           time.Time  `json:"created_at"`
+	// ReferringHospitalName is the hospital that sent the patient.
+	ReferringHospitalName string     `json:"referring_hospital_name,omitempty"`
+	HasDoctorAssigned     bool       `json:"has_doctor_assigned"`
+	AssignedDoctorID      *uuid.UUID `json:"assigned_doctor_id,omitempty"`
+	AssignedDoctorName    string     `json:"assigned_doctor_name,omitempty"`
+	CreatedAt             time.Time  `json:"created_at"`
 }
 
 // TriageListResponse is kept as a backwards-compatible alias for the

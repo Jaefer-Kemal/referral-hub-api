@@ -36,6 +36,8 @@ if [ "${DEMO_BOOTSTRAP:-false}" = "true" ]; then
     # The seeder empties icd_codes, so the codes load after it.
     ./icd10_loader -csv docs/ICDCODE10.csv
     BASE_URL="http://localhost:$SEED_PORT" ./demoseed
+    # Spread the sample referrals over the past two weeks so dates and charts look real.
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/demo-timeline.sql
     kill "$seed_pid"
     wait "$seed_pid" 2>/dev/null || true
     trap - EXIT
