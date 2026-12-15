@@ -27,13 +27,16 @@ import (
 
 // Hospitals, departments and staff created by internal/seeds.
 const (
-	hospTA = "a1000000-0000-0000-0000-000000000001" // Tikur Anbessa Specialized Hospital
-	hospSP = "a2000000-0000-0000-0000-000000000002" // St. Paul's Hospital Millennium Medical College
-	hospBL = "a3000000-0000-0000-0000-000000000003" // Black Lion Hospital
+	hospTA    = "a1000000-0000-0000-0000-000000000001" // Tikur Anbessa Specialized Hospital
+	hospSP    = "a2000000-0000-0000-0000-000000000002" // St. Paul's Hospital Millennium Medical College
+	hospBL    = "a3000000-0000-0000-0000-000000000003" // ALERT Comprehensive Specialized Hospital (".bl" accounts)
+	hospY12   = "a9000000-0000-0000-0000-000000000009" // Yekatit 12 Hospital (secondary)
+	hospAdama = "a4000000-0000-0000-0000-000000000004" // Adama Primary Hospital
 
 	deptCardio = "b1000000-0000-0000-0000-000000000001"
 	deptOrtho  = "b3000000-0000-0000-0000-000000000003"
 	deptPeds   = "b5000000-0000-0000-0000-000000000005"
+	deptIntMed = "b4000000-0000-0000-0000-000000000004"
 
 	liaisonTA = "d1000000-0000-0000-0000-000000000002"
 	cardioDoc = "d1000000-0000-0000-0000-000000000020" // doctor.cardio1.ta, can be the treating doctor
@@ -45,14 +48,18 @@ var (
 	fromTA = sender{"doctor.ta@hospital.et", "liaison.ta@hospital.et", liaisonTA, hospTA}
 	fromSP = sender{"doctor.sp@hospital.et", "liaison.sp@hospital.et", "", hospSP}
 	fromBL = sender{"doctor.bl@hospital.et", "liaison.bl@hospital.et", "", hospBL}
+	// The referral ladder: Adama Primary -> Yekatit 12 -> tertiary hospitals.
+	fromAdama = sender{"doctor.adama@hospital.et", "liaison.adama@hospital.et", "d4000000-0000-0000-0000-000000000002", hospAdama}
+	fromY12   = sender{"doctor.y12@hospital.et", "liaison.y12@hospital.et", "d9000000-0000-0000-0000-000000000002", hospY12}
 )
 
 type target struct{ hospital, dept, specialist, reception, head string }
 
 var (
-	toTACardio = target{hospTA, deptCardio, "specialist.ta@hospital.et", "reception.ta@hospital.et", "depthead.ta@hospital.et"}
-	toSPOrtho  = target{hospSP, deptOrtho, "specialist.sp@hospital.et", "reception.sp@hospital.et", "depthead.sp@hospital.et"}
-	toBLPeds   = target{hospBL, deptPeds, "specialist.bl@hospital.et", "reception.bl@hospital.et", "depthead.bl@hospital.et"}
+	toTACardio  = target{hospTA, deptCardio, "specialist.ta@hospital.et", "reception.ta@hospital.et", "depthead.ta@hospital.et"}
+	toSPOrtho   = target{hospSP, deptOrtho, "specialist.sp@hospital.et", "reception.sp@hospital.et", "depthead.sp@hospital.et"}
+	toBLPeds    = target{hospBL, deptPeds, "specialist.bl@hospital.et", "reception.bl@hospital.et", "depthead.bl@hospital.et"}
+	toY12IntMed = target{hospY12, deptIntMed, "specialist.y12@hospital.et", "", ""}
 )
 
 type patient struct {
@@ -333,7 +340,7 @@ func main() {
 			c.liaisonRead(k, id)
 			c.must(200, "POST", "/api/v1/liaison/referrals/"+id+"/reject", k.From.liaisonEmail,
 				map[string]string{"reason": "Duplicate of a referral already sent for this patient last week."})
-		case "forwarded-1", "forwarded-2":
+		case "forwarded-1", "forwarded-2", "forwarded-3":
 			c.forward(k, start(n, k, true))
 		case "specialist-reviewing":
 			id := start(n, k, true)
@@ -376,6 +383,15 @@ func main() {
 					"outcome_notes": "Discharged on dual antiplatelet therapy. Follow-up at the referring hospital in 2 weeks.",
 				})
 			}
+		case "redirected":
+			// Accepted at Tikur Anbessa, then sent on to ALERT, which has a cardiology slot sooner.
+			id := start(n, k, true)
+			c.forward(k, id)
+			c.accept(k, id)
+			c.must(200, "POST", "/api/v1/specialist/referrals/"+id+"/redirect", k.To.specialist, map[string]any{
+				"target_hospital_id": hospBL, "department_id": deptCardio,
+				"reason": "Our echocardiography list is full for three weeks; ALERT cardiology can see her this week.",
+			})
 		case "accepted-waiting":
 			// Accepted after the batch run below, so it stays in the waiting queue.
 		default:

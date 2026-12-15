@@ -138,7 +138,7 @@ swag init -g cmd/server/main.go --output docs
 
 ## 🔑 Pre-configured Test Accounts
 
-All accounts use the default password: **`password123`**
+All accounts use the password in `SEED_USER_PASSWORD` (default **`password123`** for local development).
 
 ### 🌍 System Global
 | Role | Email | Name |
@@ -149,34 +149,47 @@ All accounts use the default password: **`password123`**
 ### 🏥 Tikur Anbessa Specialized Hospital
 | Role | Email | Name |
 | :--- | :--- | :--- |
-| **Referring Doctor** | `doctor.ta@hospital.et` | Alemayehu Doctor |
-| **Referring Doctor** | `doc.primary@hospital.et` | Primary Doc |
-| **Liaison Officer** | `liaison.ta@hospital.et` | Sara Liaison |
+| **Referring Doctor** | `doctor.ta@hospital.et` | Alemayehu Tadesse |
+| **Referring Doctor** | `doc.primary@hospital.et` | Dawit Lemma |
+| **Liaison Officer** | `liaison.ta@hospital.et` | Sara Mekonnen |
 | **Liaison Officer** | `liaison@moh.gov.et` | MoH Liaison |
-| **Specialist** | `specialist.ta@hospital.et` | Yohannes Specialist |
-| **Specialist** | `specialist.cardio@hospital.et` | Cardio Specialist |
-| **Receptionist** | `reception.ta@hospital.et` | Aster Receptionist |
-| **Receptionist** | `reception.primary@hospital.et` | Primary Reception |
-| **Dept Head** | `depthead.ta@hospital.et` | Genet Dept Head |
+| **Specialist** | `specialist.ta@hospital.et` | Yohannes Assefa |
+| **Specialist** | `specialist.cardio@hospital.et` | Mahlet Tesfaye |
+| **Receptionist** | `reception.ta@hospital.et` | Aster Girma |
+| **Receptionist** | `reception.primary@hospital.et` | Lidya Alemu |
+| **Dept Head** | `depthead.ta@hospital.et` | Genet Haile |
 
 ### 🏥 St. Paul's Hospital (SPHMMC)
 | Role | Email | Name |
 | :--- | :--- | :--- |
-| **Hospital Admin** | `admin.specialized@hospital.et` | Hospital Admin |
-| **Referring Doctor** | `doctor.sp@hospital.et` | Tesfaye Doctor |
-| **Liaison Officer** | `liaison.sp@hospital.et` | Liaison SP |
-| **Specialist** | `specialist.sp@hospital.et` | Kidist Specialist |
-| **Receptionist** | `reception.sp@hospital.et` | Etagegn Receptionist |
-| **Dept Head** | `depthead.sp@hospital.et` | Henok Dept Head |
+| **Hospital Admin** | `admin.specialized@hospital.et` | Rahel Zewdu |
+| **Referring Doctor** | `doctor.sp@hospital.et` | Tesfaye Abera |
+| **Liaison Officer** | `liaison.sp@hospital.et` | Meron Kassa |
+| **Specialist** | `specialist.sp@hospital.et` | Kidist Yirga |
+| **Receptionist** | `reception.sp@hospital.et` | Etagegn Bekele |
+| **Dept Head** | `depthead.sp@hospital.et` | Henok Tilahun |
 
-### 🏥 Black Lion Hospital
+### 🏥 ALERT Comprehensive Specialized Hospital
 | Role | Email | Name |
 | :--- | :--- | :--- |
-| **Referring Doctor** | `doctor.bl@hospital.et` | Doctor BL |
-| **Liaison Officer** | `liaison.bl@hospital.et` | Liaison BL |
-| **Specialist** | `specialist.bl@hospital.et` | Martha Specialist |
-| **Receptionist** | `reception.bl@hospital.et` | Frehiwot Receptionist |
-| **Dept Head** | `depthead.bl@hospital.et` | Head BL |
+| **Referring Doctor** | `doctor.bl@hospital.et` | Samuel Gebremedhin |
+| **Liaison Officer** | `liaison.bl@hospital.et` | Tsion Worku |
+| **Specialist** | `specialist.bl@hospital.et` | Martha Hailu |
+| **Receptionist** | `reception.bl@hospital.et` | Frehiwot Negash |
+| **Dept Head** | `depthead.bl@hospital.et` | Daniel Abebe |
+
+### 🏥 Yekatit 12 Hospital (secondary)
+| Role | Email | Name |
+| :--- | :--- | :--- |
+| **Referring Doctor** | `doctor.y12@hospital.et` | Nardos Bekele |
+| **Liaison Officer** | `liaison.y12@hospital.et` | Yared Kebede |
+| **Specialist** | `specialist.y12@hospital.et` | Hana Tsegaye |
+
+### 🏥 Adama Primary Hospital (primary)
+| Role | Email | Name |
+| :--- | :--- | :--- |
+| **Referring Doctor** | `doctor.adama@hospital.et` | Abdi Hussein |
+| **Liaison Officer** | `liaison.adama@hospital.et` | Fatuma Ahmed |
 
 ---
 

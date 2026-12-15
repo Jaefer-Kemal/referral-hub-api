@@ -2,6 +2,7 @@ package seeds
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"time"
@@ -187,11 +188,11 @@ func seedHospitals(ctx context.Context, db *gorm.DB) error {
 		},
 		{
 			ID:           uuid.MustParse("a3000000-0000-0000-0000-000000000003"),
-			Name:         "Black Lion Hospital",
+			// Was "Black Lion Hospital", which is Tikur Anbessa's English name (same hospital).
+			Name:         "ALERT Comprehensive Specialized Hospital",
 			TierLevel:    entity.TertiaryHosp,
 			Region:       entity.RegionAddisAbaba,
-			Address:      ptrStr("Addis Ababa, Ethiopia"),
-			ContactPhone: ptrStr("+251 11 111 1111"),
+			Address:      ptrStr("Kolfe Keranio, Addis Ababa, Ethiopia"),
 		},
 		{ID: uuid.MustParse("a9000000-0000-0000-0000-000000000009"), Name: "Yekatit 12 Hospital", TierLevel: entity.SecondaryHosp, Region: entity.RegionAddisAbaba, Address: ptrStr("Addis Ababa, Ethiopia"), ContactPhone: ptrStr("+251 11 123 4567")},
 		{ID: uuid.MustParse("a4000000-0000-0000-0000-000000000004"), Name: "Adama Primary Hospital", TierLevel: entity.PrimaryHosp, Region: entity.RegionOromia, Address: ptrStr("Adama, Ethiopia")},
@@ -268,7 +269,7 @@ func seedHospitalDepartmentsAndSchedules(ctx context.Context, db *gorm.DB) error
 		{ID: uuid.MustParse("c2000000-0000-0000-0000-000000000001"), HospitalID: uuid.MustParse("a2000000-0000-0000-0000-000000000002"), DepartmentID: uuid.MustParse("b3000000-0000-0000-0000-000000000003"), StandardDailyLimit: 20, OverbookLimit: defaultOverbook, MaxCapacityOfStaff: defaultStaffCap},
 		{ID: uuid.MustParse("c2000000-0000-0000-0000-000000000002"), HospitalID: uuid.MustParse("a2000000-0000-0000-0000-000000000002"), DepartmentID: uuid.MustParse("b4000000-0000-0000-0000-000000000004"), StandardDailyLimit: 22, OverbookLimit: defaultOverbook, MaxCapacityOfStaff: defaultStaffCap},
 		{ID: uuid.MustParse("c2000000-0000-0000-0000-000000000003"), HospitalID: uuid.MustParse("a2000000-0000-0000-0000-000000000002"), DepartmentID: uuid.MustParse("b7000000-0000-0000-0000-000000000007"), StandardDailyLimit: 18, OverbookLimit: defaultOverbook, MaxCapacityOfStaff: defaultStaffCap},
-		// Black Lion (Tertiary) - Pediatrics, Cardiology, Oncology
+		// ALERT (Tertiary) - Pediatrics, Cardiology, Oncology
 		{ID: uuid.MustParse("c3000000-0000-0000-0000-000000000001"), HospitalID: uuid.MustParse("a3000000-0000-0000-0000-000000000003"), DepartmentID: uuid.MustParse("b5000000-0000-0000-0000-000000000005"), StandardDailyLimit: 20, OverbookLimit: defaultOverbook, MaxCapacityOfStaff: defaultStaffCap},
 		{ID: uuid.MustParse("c3000000-0000-0000-0000-000000000002"), HospitalID: uuid.MustParse("a3000000-0000-0000-0000-000000000003"), DepartmentID: uuid.MustParse("b1000000-0000-0000-0000-000000000001"), StandardDailyLimit: 18, OverbookLimit: defaultOverbook, MaxCapacityOfStaff: defaultStaffCap},
 		{ID: uuid.MustParse("c3000000-0000-0000-0000-000000000003"), HospitalID: uuid.MustParse("a3000000-0000-0000-0000-000000000003"), DepartmentID: uuid.MustParse("b8000000-0000-0000-0000-000000000008"), StandardDailyLimit: 12, OverbookLimit: defaultOverbook, MaxCapacityOfStaff: defaultStaffCap},
@@ -304,8 +305,9 @@ func seedHospitalDepartmentsAndSchedules(ctx context.Context, db *gorm.DB) error
 func seedUsers(ctx context.Context, db *gorm.DB) error {
 	hosp1 := uuid.MustParse("a1000000-0000-0000-0000-000000000001") // Tikur Anbessa
 	hosp2 := uuid.MustParse("a2000000-0000-0000-0000-000000000002") // St. Paul's
-	hosp3 := uuid.MustParse("a3000000-0000-0000-0000-000000000003") // Black Lion
+	hosp3 := uuid.MustParse("a3000000-0000-0000-0000-000000000003") // ALERT (emails keep the old ".bl" suffix)
 	hosp9 := uuid.MustParse("a9000000-0000-0000-0000-000000000009") // Yekatit 12
+	hosp4 := uuid.MustParse("a4000000-0000-0000-0000-000000000004") // Adama Primary Hospital
 
 	deptCardio := uuid.MustParse("b1000000-0000-0000-0000-000000000001")
 	deptOrtho := uuid.MustParse("b3000000-0000-0000-0000-000000000003")
@@ -313,21 +315,21 @@ func seedUsers(ctx context.Context, db *gorm.DB) error {
 	deptInternal := uuid.MustParse("b4000000-0000-0000-0000-000000000004")
 
 	users := []entity.User{
-		{ID: uuid.MustParse("d0000000-0000-0000-0000-000000000001"), NationalID: "SYS-001", Email: "superadmin@moh.gov.et", FirstName: "System", LastName: "Super Admin", Role: entity.RoleSystemSuperAdmin, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d0000000-0000-0000-0000-000000000002"), NationalID: "MOH-001", Email: "analyst@moh.gov.et", FirstName: "MoH", LastName: "Analyst", Role: entity.RoleMohAnalyst, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d0000000-0000-0000-0000-000000000001"), NationalID: "SYS-001", Email: "superadmin@moh.gov.et", FirstName: "Mulugeta", LastName: "Asfaw", Role: entity.RoleSystemSuperAdmin, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d0000000-0000-0000-0000-000000000002"), NationalID: "MOH-001", Email: "analyst@moh.gov.et", FirstName: "Hirut", LastName: "Woldemariam", Role: entity.RoleMohAnalyst, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
 
 		// Tikur Anbessa
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000001"), NationalID: "DOC-TA-001", Email: "doctor.ta@hospital.et", FirstName: "Alemayehu", LastName: "Doctor", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000002"), NationalID: "LIA-TA-001", Email: "liaison.ta@hospital.et", FirstName: "Sara", LastName: "Liaison", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp1, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000003"), NationalID: "SPEC-TA-001", Email: "specialist.ta@hospital.et", FirstName: "Yohannes", LastName: "Specialist", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000004"), NationalID: "REC-TA-001", Email: "reception.ta@hospital.et", FirstName: "Aster", LastName: "Receptionist", Role: entity.RoleReceptionist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000005"), NationalID: "HEAD-TA-001", Email: "depthead.ta@hospital.et", FirstName: "Genet", LastName: "Dept Head", Role: entity.RoleDeptHead, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000001"), NationalID: "DOC-TA-001", Email: "doctor.ta@hospital.et", FirstName: "Alemayehu", LastName: "Tadesse", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000002"), NationalID: "LIA-TA-001", Email: "liaison.ta@hospital.et", FirstName: "Sara", LastName: "Mekonnen", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp1, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000003"), NationalID: "SPEC-TA-001", Email: "specialist.ta@hospital.et", FirstName: "Yohannes", LastName: "Assefa", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000004"), NationalID: "REC-TA-001", Email: "reception.ta@hospital.et", FirstName: "Aster", LastName: "Girma", Role: entity.RoleReceptionist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000005"), NationalID: "HEAD-TA-001", Email: "depthead.ta@hospital.et", FirstName: "Genet", LastName: "Haile", Role: entity.RoleDeptHead, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
 		
 		// README Accounts mapped to TA
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000006"), NationalID: "DOC-READ-001", Email: "doc.primary@hospital.et", FirstName: "Primary", LastName: "Doc", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, PasswordHash: defaultHash},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000007"), NationalID: "SPEC-READ-001", Email: "specialist.cardio@hospital.et", FirstName: "Cardio", LastName: "Specialist", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000008"), NationalID: "REC-READ-001", Email: "reception.primary@hospital.et", FirstName: "Primary", LastName: "Reception", Role: entity.RoleReceptionist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000009"), NationalID: "LIA-READ-001", Email: "liaison@moh.gov.et", FirstName: "MoH", LastName: "Liaison", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp1, PasswordHash: defaultHash},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000006"), NationalID: "DOC-READ-001", Email: "doc.primary@hospital.et", FirstName: "Dawit", LastName: "Lemma", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, PasswordHash: defaultHash},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000007"), NationalID: "SPEC-READ-001", Email: "specialist.cardio@hospital.et", FirstName: "Mahlet", LastName: "Tesfaye", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000008"), NationalID: "REC-READ-001", Email: "reception.primary@hospital.et", FirstName: "Lidya", LastName: "Alemu", Role: entity.RoleReceptionist, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000009"), NationalID: "LIA-READ-001", Email: "liaison@moh.gov.et", FirstName: "Biruk", LastName: "Desta", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp1, PasswordHash: defaultHash},
 
 		// TA Cardiology treating doctors. AssignDoctor (receptionist_handler)
 		// and the /receptionist/doctors dropdown both filter to
@@ -335,32 +337,37 @@ func seedUsers(ctx context.Context, db *gorm.DB) error {
 		// department_id). Without these two rows the seed dataset has
 		// zero assignable doctors at TA Cardiology and the receptionist
 		// can never finish the post-arrival flow.
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000020"), NationalID: "DOC-TA-CARDIO-001", Email: "doctor.cardio1.ta@hospital.et", FirstName: "Bereket", LastName: "Cardio", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000021"), NationalID: "DOC-TA-CARDIO-002", Email: "doctor.cardio2.ta@hospital.et", FirstName: "Selamawit", LastName: "Cardio", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000020"), NationalID: "DOC-TA-CARDIO-001", Email: "doctor.cardio1.ta@hospital.et", FirstName: "Bereket", LastName: "Wolde", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000021"), NationalID: "DOC-TA-CARDIO-002", Email: "doctor.cardio2.ta@hospital.et", FirstName: "Selamawit", LastName: "Getachew", Role: entity.RoleReferringDoctor, HospitalID: &hosp1, DepartmentID: &deptCardio, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
 
 		// St. Paul's
-		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000001"), NationalID: "DOC-SP-001", Email: "doctor.sp@hospital.et", FirstName: "Tesfaye", LastName: "Doctor", Role: entity.RoleReferringDoctor, HospitalID: &hosp2, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000002"), NationalID: "LIA-SP-001", Email: "liaison.sp@hospital.et", FirstName: "Liaison", LastName: "SP", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp2, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000003"), NationalID: "SPEC-SP-001", Email: "specialist.sp@hospital.et", FirstName: "Kidist", LastName: "Specialist", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp2, DepartmentID: &deptOrtho, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000004"), NationalID: "REC-SP-001", Email: "reception.sp@hospital.et", FirstName: "Etagegn", LastName: "Receptionist", Role: entity.RoleReceptionist, HospitalID: &hosp2, DepartmentID: &deptOrtho, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000005"), NationalID: "HEAD-SP-001", Email: "depthead.sp@hospital.et", FirstName: "Henok", LastName: "Dept Head", Role: entity.RoleDeptHead, HospitalID: &hosp2, DepartmentID: &deptOrtho, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000006"), NationalID: "ADMIN-SP-001", Email: "admin.specialized@hospital.et", FirstName: "Hospital", LastName: "Admin", Role: entity.RoleHospitalAdmin, HospitalID: &hosp2, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000001"), NationalID: "DOC-SP-001", Email: "doctor.sp@hospital.et", FirstName: "Tesfaye", LastName: "Abera", Role: entity.RoleReferringDoctor, HospitalID: &hosp2, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000002"), NationalID: "LIA-SP-001", Email: "liaison.sp@hospital.et", FirstName: "Meron", LastName: "Kassa", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp2, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000003"), NationalID: "SPEC-SP-001", Email: "specialist.sp@hospital.et", FirstName: "Kidist", LastName: "Yirga", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp2, DepartmentID: &deptOrtho, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000004"), NationalID: "REC-SP-001", Email: "reception.sp@hospital.et", FirstName: "Etagegn", LastName: "Bekele", Role: entity.RoleReceptionist, HospitalID: &hosp2, DepartmentID: &deptOrtho, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000005"), NationalID: "HEAD-SP-001", Email: "depthead.sp@hospital.et", FirstName: "Henok", LastName: "Tilahun", Role: entity.RoleDeptHead, HospitalID: &hosp2, DepartmentID: &deptOrtho, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d2000000-0000-0000-0000-000000000006"), NationalID: "ADMIN-SP-001", Email: "admin.specialized@hospital.et", FirstName: "Rahel", LastName: "Zewdu", Role: entity.RoleHospitalAdmin, HospitalID: &hosp2, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
 
-		// Black Lion
-		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000001"), NationalID: "DOC-BL-001", Email: "doctor.bl@hospital.et", FirstName: "Doctor", LastName: "BL", Role: entity.RoleReferringDoctor, HospitalID: &hosp3, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000002"), NationalID: "LIA-BL-001", Email: "liaison.bl@hospital.et", FirstName: "Liaison", LastName: "BL", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp3, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000003"), NationalID: "SPEC-BL-001", Email: "specialist.bl@hospital.et", FirstName: "Martha", LastName: "Specialist", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp3, DepartmentID: &deptPeds, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000004"), NationalID: "REC-BL-001", Email: "reception.bl@hospital.et", FirstName: "Frehiwot", LastName: "Receptionist", Role: entity.RoleReceptionist, HospitalID: &hosp3, DepartmentID: &deptPeds, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000005"), NationalID: "HEAD-BL-001", Email: "depthead.bl@hospital.et", FirstName: "Head", LastName: "BL", Role: entity.RoleDeptHead, HospitalID: &hosp3, DepartmentID: &deptPeds, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000006"), NationalID: "ADMIN-BL-001", Email: "admin.bl@hospital.et", FirstName: "Hospital", LastName: "AdminBL", Role: entity.RoleHospitalAdmin, HospitalID: &hosp3, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		// ALERT (formerly listed as Black Lion)
+		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000001"), NationalID: "DOC-BL-001", Email: "doctor.bl@hospital.et", FirstName: "Samuel", LastName: "Gebremedhin", Role: entity.RoleReferringDoctor, HospitalID: &hosp3, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000002"), NationalID: "LIA-BL-001", Email: "liaison.bl@hospital.et", FirstName: "Tsion", LastName: "Worku", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp3, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000003"), NationalID: "SPEC-BL-001", Email: "specialist.bl@hospital.et", FirstName: "Martha", LastName: "Hailu", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp3, DepartmentID: &deptPeds, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000004"), NationalID: "REC-BL-001", Email: "reception.bl@hospital.et", FirstName: "Frehiwot", LastName: "Negash", Role: entity.RoleReceptionist, HospitalID: &hosp3, DepartmentID: &deptPeds, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000005"), NationalID: "HEAD-BL-001", Email: "depthead.bl@hospital.et", FirstName: "Daniel", LastName: "Abebe", Role: entity.RoleDeptHead, HospitalID: &hosp3, DepartmentID: &deptPeds, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d3000000-0000-0000-0000-000000000006"), NationalID: "ADMIN-BL-001", Email: "admin.bl@hospital.et", FirstName: "Kalkidan", LastName: "Tesema", Role: entity.RoleHospitalAdmin, HospitalID: &hosp3, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
 
 		// TA Hospital Admin
-		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000010"), NationalID: "ADMIN-TA-001", Email: "admin.ta@hospital.et", FirstName: "Hospital", LastName: "AdminTA", Role: entity.RoleHospitalAdmin, HospitalID: &hosp1, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d1000000-0000-0000-0000-000000000010"), NationalID: "ADMIN-TA-001", Email: "admin.ta@hospital.et", FirstName: "Elias", LastName: "Mohammed", Role: entity.RoleHospitalAdmin, HospitalID: &hosp1, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
 
 		// Yekatit 12 (Secondary)
-		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000001"), NationalID: "ADMIN-Y12-001", Email: "admin.secondary@hospital.et", FirstName: "Hospital", LastName: "AdminY12", Role: entity.RoleHospitalAdmin, HospitalID: &hosp9, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000002"), NationalID: "LIA-Y12-001", Email: "liaison.y12@hospital.et", FirstName: "Liaison", LastName: "Y12", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp9, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000003"), NationalID: "SPEC-Y12-001", Email: "specialist.y12@hospital.et", FirstName: "Specialist", LastName: "Y12", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp9, DepartmentID: &deptInternal, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000001"), NationalID: "ADMIN-Y12-001", Email: "admin.secondary@hospital.et", FirstName: "Wubet", LastName: "Alemayehu", Role: entity.RoleHospitalAdmin, HospitalID: &hosp9, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000002"), NationalID: "LIA-Y12-001", Email: "liaison.y12@hospital.et", FirstName: "Yared", LastName: "Kebede", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp9, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000003"), NationalID: "SPEC-Y12-001", Email: "specialist.y12@hospital.et", FirstName: "Hana", LastName: "Tsegaye", Role: entity.RoleReceivingSpecialist, HospitalID: &hosp9, DepartmentID: &deptInternal, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("d9000000-0000-0000-0000-000000000004"), NationalID: "DOC-Y12-001", Email: "doctor.y12@hospital.et", FirstName: "Nardos", LastName: "Bekele", Role: entity.RoleReferringDoctor, HospitalID: &hosp9, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionAddisAbaba)},
+
+		// Adama Primary Hospital: the bottom of the referral ladder (Primary -> Yekatit 12 -> tertiary)
+		{ID: uuid.MustParse("d4000000-0000-0000-0000-000000000001"), NationalID: "DOC-ADA-001", Email: "doctor.adama@hospital.et", FirstName: "Abdi", LastName: "Hussein", Role: entity.RoleReferringDoctor, HospitalID: &hosp4, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionOromia)},
+		{ID: uuid.MustParse("d4000000-0000-0000-0000-000000000002"), NationalID: "LIA-ADA-001", Email: "liaison.adama@hospital.et", FirstName: "Fatuma", LastName: "Ahmed", Role: entity.RoleLiaisonOfficer, HospitalID: &hosp4, PasswordHash: defaultHash, Region: ptrRegion(entity.RegionOromia)},
 	}
 
 	for _, u := range users {
@@ -372,8 +379,10 @@ func seedUsers(ctx context.Context, db *gorm.DB) error {
 }
 
 func seedPatients(ctx context.Context, db *gorm.DB) error {
-	phone := "+251911234567"
-	dob1, _ := time.Parse("2006-01-02", "1985-01-01")
+	// Fictional numbers in the unassigned +251 900 0001xx range; each patient has their own.
+	phoneFor := func(n int) string { return fmt.Sprintf("+2519000001%02d", n) }
+	dob := func(s string) *time.Time { t, _ := time.Parse("2006-01-02", s); return &t }
+	births := []string{"1961-03-14", "1978-07-02", "1990-11-23", "1983-05-30", "2016-09-08", "1955-12-19", "1999-02-11", "1972-08-27", "1987-04-16", "2020-06-05"}
 
 	// Initialize Crypto Service
 	aesKey := os.Getenv("PATIENT_AES_KEY")
@@ -416,16 +425,16 @@ func seedPatients(ctx context.Context, db *gorm.DB) error {
 	}
 
 	patients := []entity.Patient{
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000001"), FirstNameEnc: encryptStr("Abebe"), MiddleNameEnc: encryptStr("Kebede"), LastNameEnc: encryptStr("Balcha"), Sex: "male", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-001"), NationalIDHash: hashStr("NAT-SEED-001"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000002"), FirstNameEnc: encryptStr("Meseret"), MiddleNameEnc: encryptStr("Tesfaye"), LastNameEnc: encryptStr("Gebre"), Sex: "female", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-002"), NationalIDHash: hashStr("NAT-SEED-002"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000003"), FirstNameEnc: encryptStr("Dawit"), MiddleNameEnc: encryptStr("Haile"), LastNameEnc: encryptStr("Mengistu"), Sex: "male", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-003"), NationalIDHash: hashStr("NAT-SEED-003"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000004"), FirstNameEnc: encryptStr("Tigist"), MiddleNameEnc: encryptStr("Belay"), LastNameEnc: encryptStr("Negash"), Sex: "female", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-004"), NationalIDHash: hashStr("NAT-SEED-004"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionOromia)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000005"), FirstNameEnc: encryptStr("Bereket"), MiddleNameEnc: encryptStr("Alemayehu"), LastNameEnc: encryptStr("Tekle"), Sex: "male", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-005"), NationalIDHash: hashStr("NAT-SEED-005"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionOromia)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000006"), FirstNameEnc: encryptStr("Hiwot"), MiddleNameEnc: encryptStr("Mekonnen"), LastNameEnc: encryptStr("Asrat"), Sex: "female", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-006"), NationalIDHash: hashStr("NAT-SEED-006"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionTigray)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000007"), FirstNameEnc: encryptStr("Yonas"), MiddleNameEnc: encryptStr("Girma"), LastNameEnc: encryptStr("Tadesse"), Sex: "male", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-007"), NationalIDHash: hashStr("NAT-SEED-007"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionSidama)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000008"), FirstNameEnc: encryptStr("Meron"), MiddleNameEnc: encryptStr("Dereje"), LastNameEnc: encryptStr("Worku"), Sex: "female", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-008"), NationalIDHash: hashStr("NAT-SEED-008"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionDireDawa)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000009"), FirstNameEnc: encryptStr("Henok"), MiddleNameEnc: encryptStr("Teshome"), LastNameEnc: encryptStr("Abate"), Sex: "male", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-009"), NationalIDHash: hashStr("NAT-SEED-009"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
-		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000010"), FirstNameEnc: encryptStr("Selam"), MiddleNameEnc: encryptStr("Yohannes"), LastNameEnc: encryptStr("Fikre"), Sex: "female", DateOfBirth: &dob1, PhoneNumberEnc: encryptPhone(phone), PhoneHash: hashPhone(phone), NationalIDEnc: encryptStrPtr("NAT-SEED-010"), NationalIDHash: hashStr("NAT-SEED-010"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000001"), FirstNameEnc: encryptStr("Abebe"), MiddleNameEnc: encryptStr("Kebede"), LastNameEnc: encryptStr("Balcha"), Sex: "male", DateOfBirth: dob(births[0]), PhoneNumberEnc: encryptPhone(phoneFor(1)), PhoneHash: hashPhone(phoneFor(1)), NationalIDEnc: encryptStrPtr("NAT-SEED-001"), NationalIDHash: hashStr("NAT-SEED-001"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000002"), FirstNameEnc: encryptStr("Meseret"), MiddleNameEnc: encryptStr("Tesfaye"), LastNameEnc: encryptStr("Gebre"), Sex: "female", DateOfBirth: dob(births[1]), PhoneNumberEnc: encryptPhone(phoneFor(2)), PhoneHash: hashPhone(phoneFor(2)), NationalIDEnc: encryptStrPtr("NAT-SEED-002"), NationalIDHash: hashStr("NAT-SEED-002"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000003"), FirstNameEnc: encryptStr("Dawit"), MiddleNameEnc: encryptStr("Haile"), LastNameEnc: encryptStr("Mengistu"), Sex: "male", DateOfBirth: dob(births[2]), PhoneNumberEnc: encryptPhone(phoneFor(3)), PhoneHash: hashPhone(phoneFor(3)), NationalIDEnc: encryptStrPtr("NAT-SEED-003"), NationalIDHash: hashStr("NAT-SEED-003"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000004"), FirstNameEnc: encryptStr("Tigist"), MiddleNameEnc: encryptStr("Belay"), LastNameEnc: encryptStr("Negash"), Sex: "female", DateOfBirth: dob(births[3]), PhoneNumberEnc: encryptPhone(phoneFor(4)), PhoneHash: hashPhone(phoneFor(4)), NationalIDEnc: encryptStrPtr("NAT-SEED-004"), NationalIDHash: hashStr("NAT-SEED-004"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionOromia)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000005"), FirstNameEnc: encryptStr("Bereket"), MiddleNameEnc: encryptStr("Alemayehu"), LastNameEnc: encryptStr("Tekle"), Sex: "male", DateOfBirth: dob(births[4]), PhoneNumberEnc: encryptPhone(phoneFor(5)), PhoneHash: hashPhone(phoneFor(5)), NationalIDEnc: encryptStrPtr("NAT-SEED-005"), NationalIDHash: hashStr("NAT-SEED-005"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionOromia)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000006"), FirstNameEnc: encryptStr("Hiwot"), MiddleNameEnc: encryptStr("Mekonnen"), LastNameEnc: encryptStr("Asrat"), Sex: "female", DateOfBirth: dob(births[5]), PhoneNumberEnc: encryptPhone(phoneFor(6)), PhoneHash: hashPhone(phoneFor(6)), NationalIDEnc: encryptStrPtr("NAT-SEED-006"), NationalIDHash: hashStr("NAT-SEED-006"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionTigray)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000007"), FirstNameEnc: encryptStr("Yonas"), MiddleNameEnc: encryptStr("Girma"), LastNameEnc: encryptStr("Tadesse"), Sex: "male", DateOfBirth: dob(births[6]), PhoneNumberEnc: encryptPhone(phoneFor(7)), PhoneHash: hashPhone(phoneFor(7)), NationalIDEnc: encryptStrPtr("NAT-SEED-007"), NationalIDHash: hashStr("NAT-SEED-007"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionSidama)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000008"), FirstNameEnc: encryptStr("Meron"), MiddleNameEnc: encryptStr("Dereje"), LastNameEnc: encryptStr("Worku"), Sex: "female", DateOfBirth: dob(births[7]), PhoneNumberEnc: encryptPhone(phoneFor(8)), PhoneHash: hashPhone(phoneFor(8)), NationalIDEnc: encryptStrPtr("NAT-SEED-008"), NationalIDHash: hashStr("NAT-SEED-008"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionDireDawa)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000009"), FirstNameEnc: encryptStr("Henok"), MiddleNameEnc: encryptStr("Teshome"), LastNameEnc: encryptStr("Abate"), Sex: "male", DateOfBirth: dob(births[8]), PhoneNumberEnc: encryptPhone(phoneFor(9)), PhoneHash: hashPhone(phoneFor(9)), NationalIDEnc: encryptStrPtr("NAT-SEED-009"), NationalIDHash: hashStr("NAT-SEED-009"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
+		{ID: uuid.MustParse("e0000000-0000-0000-0000-000000000010"), FirstNameEnc: encryptStr("Selam"), MiddleNameEnc: encryptStr("Yohannes"), LastNameEnc: encryptStr("Fikre"), Sex: "female", DateOfBirth: dob(births[9]), PhoneNumberEnc: encryptPhone(phoneFor(10)), PhoneHash: hashPhone(phoneFor(10)), NationalIDEnc: encryptStrPtr("NAT-SEED-010"), NationalIDHash: hashStr("NAT-SEED-010"), AllowSMS: true, HomeRegion: ptrRegion(entity.RegionAddisAbaba)},
 	}
 
 	for _, p := range patients {

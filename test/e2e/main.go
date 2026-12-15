@@ -817,7 +817,7 @@ func main() {
 		tqRefTA1 = entry.ReferralID
 		tqIDTA1 = entry.ID
 
-		// Black Lion specialist: TA2
+		// ALERT specialist: TA2
 		specBLToken, err = login(c, "specialist.bl@hospital.et")
 		if err != nil {
 			return err
@@ -1299,7 +1299,7 @@ func main() {
 			return err
 		}
 
-		// redirect-options (no query): should contain BL (has Cardiology), should NOT contain SP (no Cardiology)
+		// redirect-options (no query): should contain ALERT (has Cardiology), should NOT contain SP (no Cardiology)
 		ro, err := c.doJSON("GET", "/api/v1/specialist/referrals/"+refTA3+"/redirect-options", specTAToken, nil)
 		if err != nil {
 			return err
@@ -1308,8 +1308,8 @@ func main() {
 			return err
 		}
 		names := listHospitalNames(ro.json)
-		if !contains(names, "Black Lion Hospital") {
-			return fmt.Errorf("expected redirect-options to include Black Lion Hospital for Cardiology. got=%v", names)
+		if !contains(names, "ALERT Comprehensive Specialized Hospital") {
+			return fmt.Errorf("expected redirect-options to include ALERT for Cardiology. got=%v", names)
 		}
 		if contains(names, "St. Paul's Hospital Millennium Medical College") {
 			return fmt.Errorf("expected redirect-options NOT to include St. Paul's for Cardiology. got=%v", names)
@@ -1365,8 +1365,8 @@ func main() {
 		if !contains(names3, "St. Paul's Hospital Millennium Medical College") {
 			return fmt.Errorf("expected redirect-options (after dept change) to include St. Paul's. got=%v", names3)
 		}
-		if contains(names3, "Black Lion Hospital") {
-			return fmt.Errorf("expected redirect-options (after dept change) NOT to include Black Lion. got=%v", names3)
+		if contains(names3, "ALERT Comprehensive Specialized Hospital") {
+			return fmt.Errorf("expected redirect-options (after dept change) NOT to include ALERT. got=%v", names3)
 		}
 
 		// redirect to SP

@@ -10,15 +10,15 @@ func init() {
 
 var cases = []demoCase{
 	{
-		Key: "draft", From: fromTA, To: toTACardio,
-		Patient:  patient{"Hanna", "Tesfaye", "Bekele", "female", "+251900000011", "1994-03-12", "Addis Ababa"},
+		Key: "draft", From: fromAdama, To: toY12IntMed,
+		Patient:  patient{"Hanna", "Tesfaye", "Bekele", "female", "+251900000011", "1994-03-12", "Oromia"},
 		Category: "ROUTINE", Condition: "stable", ICD: "R002",
 		Summary:        "Intermittent palpitations for three months, worse with exertion.",
 		History:        "No known heart disease. Drinks 4-5 cups of coffee a day.",
 		Exam:           "Regular pulse at rest, no murmurs.",
-		Investigations: "ECG at rest normal. Thyroid tests pending.",
+		Investigations: "ECG at rest normal. Thyroid tests not available here.",
 		Treatment:      "Advised to reduce caffeine.",
-		Reason:         "Holter monitoring and cardiology review.",
+		Reason:         "Thyroid tests, Holter monitoring and internal medicine review.",
 		Vitals:         vitals{118, 76, 88, 98, 36.7, 16, 15},
 	},
 	{
@@ -70,7 +70,7 @@ var cases = []demoCase{
 		Vitals:         vitals{168, 102, 80, 98, 36.5, 16, 15},
 	},
 	{
-		Key: "forwarded-1", From: fromSP, To: toTACardio,
+		Key: "forwarded-1", From: fromY12, To: toTACardio,
 		Patient:  patient{"Mekdes", "Worku", "Assefa", "female", "+251900000016", "1959-07-30", "Addis Ababa"},
 		Category: "EMERGENCY", Condition: "critical", ICD: "I214",
 		Summary:        "Chest pain at rest for six hours with sweating.",
@@ -188,5 +188,29 @@ var cases = []demoCase{
 		Treatment:      "Enalapril and furosemide restarted.",
 		Reason:         "Echocardiography and heart failure clinic.",
 		Vitals:         vitals{158, 96, 86, 96, 36.6, 18, 15},
+	},
+	{
+		Key: "forwarded-3", From: fromAdama, To: toY12IntMed,
+		Patient:  patient{"Gemechu", "Dida", "Tolosa", "male", "+251900000026", "1966-02-19", "Oromia"},
+		Category: "URGENT", Condition: "urgent", ICD: "E1165",
+		Summary:        "Known diabetic with blood sugar above 400 mg/dL for three days, thirst and weakness.",
+		History:        "Type 2 diabetes for 12 years on metformin and glibenclamide; ran out of medicine last month.",
+		Exam:           "Dry mucous membranes, alert and oriented.",
+		Investigations: "Random blood sugar 438 mg/dL; urine ketones trace.",
+		Treatment:      "IV normal saline started, regular insulin 10 units.",
+		Reason:         "Insulin initiation and management of uncontrolled diabetes.",
+		Vitals:         vitals{104, 66, 108, 97, 37.1, 20, 15},
+	},
+	{
+		Key: "redirected", From: fromY12, To: toTACardio,
+		Patient:  patient{"Mulu", "Asfaw", "Demissie", "female", "+251900000027", "1975-10-03", "Addis Ababa"},
+		Category: "URGENT", Condition: "urgent", ICD: "I350",
+		Summary:        "Exertional breathlessness and chest tightness, worse over two months.",
+		History:        "Murmur noted five years ago; no follow-up.",
+		Exam:           "Harsh ejection systolic murmur, slow-rising pulse.",
+		Investigations: "ECG: left ventricular hypertrophy. Echo not available at Yekatit 12.",
+		Treatment:      "Advised rest; furosemide 20 mg daily.",
+		Reason:         "Echocardiography and cardiology review for suspected aortic stenosis.",
+		Vitals:         vitals{128, 82, 92, 96, 36.7, 20, 15},
 	},
 }
