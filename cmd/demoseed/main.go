@@ -21,6 +21,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -82,6 +83,7 @@ type demoCase struct {
 	Summary, History, Exam, Investigations, Treatment, Reason string
 	ICD                                                       string
 	Vitals                                                    vitals
+	Note                                                      string // reason shown when the liaison or specialist declines or asks for changes
 }
 
 type client struct {
@@ -201,7 +203,7 @@ func (c *client) referralBody(k demoCase, patientID string) map[string]any {
 		"physical_examination_findings": k.Exam, "investigation_results": k.Investigations,
 		"treatment_given_before_referral": k.Treatment, "reason_of_referral": k.Reason,
 		"reason_for_referral_category": k.Category, "condition_at_referral": k.Condition,
-		"mode_of_transport": "AMBULANCE",
+		"mode_of_transport": transportFor(k.Category),
 		"diagnoses":         []map[string]any{{"icd_code": k.ICD, "is_primary": true, "diagnosis_certainty": "CONFIRMED"}},
 		"vitals": map[string]any{"systolic_bp": v.Sys, "diastolic_bp": v.Dia, "heart_rate": v.HR,
 			"sp_o2": v.SpO2, "temperature": v.Temp, "respiratory_rate": v.RR, "gcs_score": v.GCS},
@@ -300,11 +302,15 @@ func main() {
 	if pw == "" {
 		pw = "password123"
 	}
-	c := &client{base: base, password: pw, http: &http.Client{Timeout: 30 * time.Second}, tokens: map[string]string{}}
+	c := &client{base: base, password: pw, http: &http.Client{Timeout: 5 * time.Minute}, tokens: map[string]string{}}
+
+	// SEED_RESUME=waiting continues a run that stopped after the batch scheduling step:
+	// it only adds the cases that wait in the queue, and the sample chats.
+	resume := os.Getenv("SEED_RESUME") == "waiting"
 
 	// Refuse to add a second copy.
 	r := c.must(200, "GET", "/api/v1/system-admin/referrals?limit=1&page=1", "superadmin@moh.gov.et", nil)
-	if strings.Contains(string(r.body), `"id"`) {
+	if strings.Contains(string(r.body), `"id"`) && !resume {
 		log.Println("Referrals already exist; nothing to do.")
 		return
 	}
@@ -323,7 +329,10 @@ func main() {
 	}
 
 	for n, k := range cases {
-		switch k.Key {
+		if resume {
+			break
+		}
+		switch kind(k.Key) {
 		case "draft":
 			start(n, k, false)
 		case "submitted":
@@ -334,13 +343,13 @@ func main() {
 			id := start(n, k, true)
 			c.liaisonRead(k, id)
 			c.must(200, "POST", "/api/v1/liaison/referrals/"+id+"/revise", k.From.liaisonEmail,
-				map[string]string{"reason": "Please attach the chest X-ray report and the latest weight."})
+				map[string]string{"reason": noteOr(k, "Please attach the chest X-ray report and the latest weight.")})
 		case "rejected-by-liaison":
 			id := start(n, k, true)
 			c.liaisonRead(k, id)
 			c.must(200, "POST", "/api/v1/liaison/referrals/"+id+"/reject", k.From.liaisonEmail,
-				map[string]string{"reason": "Duplicate of a referral already sent for this patient last week."})
-		case "forwarded-1", "forwarded-2", "forwarded-3":
+				map[string]string{"reason": noteOr(k, "Duplicate of a referral already sent for this patient last week.")})
+		case "forwarded":
 			c.forward(k, start(n, k, true))
 		case "specialist-reviewing":
 			id := start(n, k, true)
@@ -351,11 +360,11 @@ func main() {
 			c.forward(k, id)
 			c.must(200, "POST", "/api/v1/specialist/referrals/"+id+"/read", k.To.specialist, nil)
 			c.must(200, "POST", "/api/v1/specialist/referrals/"+id+"/reject", k.To.specialist,
-				map[string]string{"reason": "Stable fracture; can be managed at the referring hospital with a follow-up in clinic."})
-		case "scheduled-1", "scheduled-2", "score-overridden":
+				map[string]string{"reason": noteOr(k, "Stable fracture; can be managed at the referring hospital with a follow-up in clinic.")})
+		case "scheduled", "score-overridden":
 			id := start(n, k, true)
 			c.forward(k, id)
-			if k.Key == "score-overridden" {
+			if kind(k.Key) == "score-overridden" {
 				c.must(200, "POST", "/api/v1/specialist/referrals/"+id+"/read", k.To.specialist, nil)
 				// Let the sample score land, then show a specialist overriding it.
 				time.Sleep(3 * time.Second)
@@ -374,7 +383,7 @@ func main() {
 			// Reception endpoints take the referral id.
 			c.must(200, "POST", "/api/v1/receptionist/referrals/"+id+"/arrive", k.To.reception, nil)
 			c.must(200, "POST", "/api/v1/receptionist/referrals/"+id+"/assign-doctor", k.To.reception, map[string]string{"doctor_id": cardioDoc})
-			if k.Key == "completed" {
+			if kind(k.Key) == "completed" {
 				c.must(200, "POST", "/api/v1/referrals/"+id+"/clinical/updates", "doctor.cardio1.ta@hospital.et", map[string]string{
 					"update_reason": "CONDITION_CHANGE", "clinical_notes": "Primary PCI to the LAD done. Chest pain resolved, stable on the ward.",
 				})
@@ -400,14 +409,80 @@ func main() {
 	}
 
 	// Department heads book everything accepted so far.
-	c.must(200, "POST", "/api/v1/department-head/schedule/batch", toTACardio.head, nil)
+	if !resume {
+		c.must(200, "POST", "/api/v1/department-head/schedule/batch", toTACardio.head, nil)
+	}
 
 	for n, k := range cases {
-		if k.Key == "accepted-waiting" {
+		if kind(k.Key) == "accepted-waiting" {
 			id := start(n, k, true)
 			c.forward(k, id)
 			c.accept(k, id)
 		}
 	}
+	seedChats(c, ids)
 	log.Printf("Done: %d sample referrals.", len(ids))
+}
+
+// transportFor varies how patients travel, so the sample referrals do not all read "ambulance".
+func transportFor(category string) string {
+	switch category {
+	case "EMERGENCY":
+		return "AMBULANCE"
+	case "URGENT":
+		return "HOSPITAL_TRANSFER"
+	default:
+		return "PRIVATE"
+	}
+}
+
+// kind strips a trailing "-2", "-3", ... so several cases can follow the same path.
+func kind(key string) string {
+	i := strings.LastIndex(key, "-")
+	if i > 0 && i < len(key)-1 {
+		if _, err := strconv.Atoi(key[i+1:]); err == nil {
+			return key[:i]
+		}
+	}
+	return key
+}
+
+func noteOr(k demoCase, fallback string) string {
+	if k.Note != "" {
+		return k.Note
+	}
+	return fallback
+}
+
+// Staff accounts (see internal/seeds) used for the sample conversations.
+const (
+	liaisonY12      = "d9000000-0000-0000-0000-000000000002"
+	userDocTA       = "d1000000-0000-0000-0000-000000000001"
+	userSpecTA      = "d1000000-0000-0000-0000-000000000003"
+	userReceptionTA = "d1000000-0000-0000-0000-000000000004"
+	userHeadTA      = "d1000000-0000-0000-0000-000000000005"
+)
+
+// seedChats adds a few short conversations so Messages is not empty. A failed message is only logged:
+// the referral data above is what matters.
+func seedChats(c *client, ids map[string]string) {
+	say := func(from, to string, referralKey, text string) {
+		body := map[string]any{"receiver_id": to, "content": text}
+		if id, ok := ids[referralKey]; ok && referralKey != "" {
+			body["referral_id"] = id
+		}
+		r, err := c.do("POST", "/api/v1/chat/messages", from, body)
+		if err != nil || r.status >= 300 {
+			log.Printf("chat message skipped (%s -> %s): %v %v", from, to, err, r)
+		}
+	}
+	say("liaison.y12@hospital.et", userSpecTA, "forwarded-1", "Mrs Mekdes is already on aspirin and heparin. Her troponin is rising, so please look at her first.")
+	say("specialist.ta@hospital.et", liaisonY12, "forwarded-1", "Thank you. I have moved her to the top of the queue and will accept this morning.")
+	say("liaison.y12@hospital.et", userSpecTA, "forwarded-1", "Understood. The family is with her and the ambulance is on standby.")
+	say("doctor.ta@hospital.et", liaisonTA, "needs-revision", "I have added the chest X-ray report and her latest weight. Please check again.")
+	say("liaison.ta@hospital.et", userDocTA, "needs-revision", "Received, thank you. I will read it now and send it on if it is complete.")
+	say("depthead.ta@hospital.et", userReceptionTA, "", "Tomorrow's cardiology list has two free slots. Please call the waiting patients first.")
+	say("reception.ta@hospital.et", userHeadTA, "", "Done. Two patients confirmed for 9:00 and 10:30. One asked for an afternoon slot.")
+	say("specialist.ta@hospital.et", userHeadTA, "", "The echo machine is booked until Thursday. Please keep the urgent slots open for new referrals.")
+	say("depthead.ta@hospital.et", userSpecTA, "", "Agreed. I will keep two urgent slots a day until the machine is free.")
 }

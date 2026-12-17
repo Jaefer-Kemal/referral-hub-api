@@ -66,4 +66,18 @@ SET assigned_at = q.assigned_at - o.back * 0.45
 FROM demo_offsets o
 WHERE q.referral_id = o.id;
 
+-- The activity log and the SMS/in-app notices belong to the same referrals, so they move back too.
+-- Without this the activity log shows "referral created" minutes ago for a referral that
+-- the list says is two weeks old.
+UPDATE audit_logs a
+SET "timestamp" = a."timestamp" - o.back * 0.75
+FROM demo_offsets o
+WHERE a.referral_id = o.id;
+
+UPDATE notifications n
+SET created_at = n.created_at - o.back * 0.75,
+    sent_at = n.sent_at - o.back * 0.75
+FROM demo_offsets o
+WHERE n.referral_id = o.id;
+
 COMMIT;
