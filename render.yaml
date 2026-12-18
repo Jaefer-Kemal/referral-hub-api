@@ -18,10 +18,13 @@ services:
           type: keyvalue
           name: referral-hub-demo-redis
           property: connectionString
-      - key: ALLOWED_ORIGINS # the front end's address, e.g. https://referral-hub-demo.vercel.app
-        sync: false
-      - key: SEED_USER_PASSWORD # password of every sample account; the front end needs the same value
-        sync: false
+      - key: ALLOWED_ORIGINS # the front end's address
+        value: https://referral-hub-demo.vercel.app
+      # The sample accounts belong to fictional people in a read-only demo, and the demo page shows
+      # one-click sign-in buttons, so this password is public by design. It protects nothing real.
+      # The front end uses the same value (NEXT_PUBLIC_DEMO_PASSWORD, or its built-in default).
+      - key: SEED_USER_PASSWORD
+        value: ReferralDemo-2026
       - key: JWT_SECRET
         generateValue: true
       - key: OTP_HASH_SECRET
