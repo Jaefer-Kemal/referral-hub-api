@@ -38,6 +38,7 @@ COPY --from=builder /app/migrate /app/icd10_loader /app/demoseed ./
 COPY docs/ICDCODE10.csv ./docs/ICDCODE10.csv
 COPY scripts/db_migration/schema_update_v11.sql ./scripts/db_migration/schema_update_v11.sql
 COPY scripts/demo-timeline.sql ./scripts/demo-timeline.sql
+COPY scripts/demo-refresh.sql ./scripts/demo-refresh.sql
 COPY scripts/demo-start.sh ./demo-start.sh
 
 # Production keeps running ./main directly; the demo (render.yaml) runs ./demo-start.sh.

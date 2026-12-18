@@ -30,7 +30,7 @@ import (
 const (
 	hospTA    = "a1000000-0000-0000-0000-000000000001" // Tikur Anbessa Specialized Hospital
 	hospSP    = "a2000000-0000-0000-0000-000000000002" // St. Paul's Hospital Millennium Medical College
-	hospBL    = "a3000000-0000-0000-0000-000000000003" // ALERT Comprehensive Specialized Hospital (".bl" accounts)
+	hospBL    = "a3000000-0000-0000-0000-000000000003" // Meskerem Comprehensive Specialized Hospital (".bl" accounts)
 	hospY12   = "a9000000-0000-0000-0000-000000000009" // Yekatit 12 Hospital (secondary)
 	hospAdama = "a4000000-0000-0000-0000-000000000004" // Adama Primary Hospital
 
@@ -40,7 +40,7 @@ const (
 	deptIntMed = "b4000000-0000-0000-0000-000000000004"
 
 	liaisonTA = "d1000000-0000-0000-0000-000000000002"
-	cardioDoc = "d1000000-0000-0000-0000-000000000020" // doctor.cardio1.ta, can be the treating doctor
+	cardioDoc = "d1000000-0000-0000-0000-000000000001" // doctor.ta works in cardiology, so reception can assign them as the treating doctor
 )
 
 type sender struct{ doctor, liaisonEmail, liaisonID, hospital string }
@@ -384,22 +384,22 @@ func main() {
 			c.must(200, "POST", "/api/v1/receptionist/referrals/"+id+"/arrive", k.To.reception, nil)
 			c.must(200, "POST", "/api/v1/receptionist/referrals/"+id+"/assign-doctor", k.To.reception, map[string]string{"doctor_id": cardioDoc})
 			if kind(k.Key) == "completed" {
-				c.must(200, "POST", "/api/v1/referrals/"+id+"/clinical/updates", "doctor.cardio1.ta@hospital.et", map[string]string{
+				c.must(200, "POST", "/api/v1/referrals/"+id+"/clinical/updates", "doctor.ta@hospital.et", map[string]string{
 					"update_reason": "CONDITION_CHANGE", "clinical_notes": "Primary PCI to the LAD done. Chest pain resolved, stable on the ward.",
 				})
-				c.must(200, "POST", "/api/v1/referrals/"+id+"/clinical/outcome", "doctor.cardio1.ta@hospital.et", map[string]any{
+				c.must(200, "POST", "/api/v1/referrals/"+id+"/clinical/outcome", "doctor.ta@hospital.et", map[string]any{
 					"outcome": "improved", "length_of_stay_days": 4, "was_referral_appropriate": true,
 					"outcome_notes": "Discharged on dual antiplatelet therapy. Follow-up at the referring hospital in 2 weeks.",
 				})
 			}
 		case "redirected":
-			// Accepted at Tikur Anbessa, then sent on to ALERT, which has a cardiology slot sooner.
+			// Accepted at Tikur Anbessa, then sent on to Meskerem, which has a cardiology slot sooner.
 			id := start(n, k, true)
 			c.forward(k, id)
 			c.accept(k, id)
 			c.must(200, "POST", "/api/v1/specialist/referrals/"+id+"/redirect", k.To.specialist, map[string]any{
 				"target_hospital_id": hospBL, "department_id": deptCardio,
-				"reason": "Our echocardiography list is full for three weeks; ALERT cardiology can see her this week.",
+				"reason": "Our echocardiography list is full for three weeks; Meskerem cardiology can see her this week.",
 			})
 		case "accepted-waiting":
 			// Accepted after the batch run below, so it stays in the waiting queue.
@@ -410,6 +410,10 @@ func main() {
 
 	// Department heads book everything accepted so far.
 	if !resume {
+		// A realistic cardiology list: six routine visits a day, two overbooked, so the batch
+		// books most accepted referrals over the coming days instead of leaving them waiting.
+		c.must(200, "PUT", "/api/v1/department-head/daily-capacity", toTACardio.head,
+			map[string]int{"standard_daily_limit": 6, "overbook_limit": 2})
 		c.must(200, "POST", "/api/v1/department-head/schedule/batch", toTACardio.head, nil)
 	}
 
@@ -456,11 +460,10 @@ func noteOr(k demoCase, fallback string) string {
 
 // Staff accounts (see internal/seeds) used for the sample conversations.
 const (
-	liaisonY12      = "d9000000-0000-0000-0000-000000000002"
 	userDocTA       = "d1000000-0000-0000-0000-000000000001"
 	userSpecTA      = "d1000000-0000-0000-0000-000000000003"
-	userReceptionTA = "d1000000-0000-0000-0000-000000000004"
 	userHeadTA      = "d1000000-0000-0000-0000-000000000005"
+	userReceptionTA = "d1000000-0000-0000-0000-000000000004"
 )
 
 // seedChats adds a few short conversations so Messages is not empty. A failed message is only logged:
@@ -476,13 +479,11 @@ func seedChats(c *client, ids map[string]string) {
 			log.Printf("chat message skipped (%s -> %s): %v %v", from, to, err, r)
 		}
 	}
-	say("liaison.y12@hospital.et", userSpecTA, "forwarded-1", "Mrs Mekdes is already on aspirin and heparin. Her troponin is rising, so please look at her first.")
-	say("specialist.ta@hospital.et", liaisonY12, "forwarded-1", "Thank you. I have moved her to the top of the queue and will accept this morning.")
-	say("liaison.y12@hospital.et", userSpecTA, "forwarded-1", "Understood. The family is with her and the ambulance is on standby.")
+	say("doctor.ta@hospital.et", liaisonTA, "forwarded-4", "Mr Mesfin's family is asking for an update. Has the referral to St. Paul's gone through?")
+	say("liaison.ta@hospital.et", userDocTA, "forwarded-4", "Yes, I sent it this morning. The orthopaedic team will answer today; I will message you as soon as they do.")
 	say("doctor.ta@hospital.et", liaisonTA, "needs-revision", "I have added the chest X-ray report and her latest weight. Please check again.")
 	say("liaison.ta@hospital.et", userDocTA, "needs-revision", "Received, thank you. I will read it now and send it on if it is complete.")
-	say("depthead.ta@hospital.et", userReceptionTA, "", "Tomorrow's cardiology list has two free slots. Please call the waiting patients first.")
-	say("reception.ta@hospital.et", userHeadTA, "", "Done. Two patients confirmed for 9:00 and 10:30. One asked for an afternoon slot.")
+	say("specialist.ta@hospital.et", userReceptionTA, "", "Mr Teshome has fainted twice this week. Please let me know the moment he arrives so I can see him first.")
 	say("specialist.ta@hospital.et", userHeadTA, "", "The echo machine is booked until Thursday. Please keep the urgent slots open for new referrals.")
 	say("depthead.ta@hospital.et", userSpecTA, "", "Agreed. I will keep two urgent slots a day until the machine is free.")
 }

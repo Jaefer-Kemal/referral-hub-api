@@ -74,3 +74,14 @@ func TestCORSOnlyAllowsListedOrigins(t *testing.T) {
 		t.Errorf("unlisted origin allowed: %q", got)
 	}
 }
+
+func TestDemoReadOnlyEnabled(t *testing.T) {
+	t.Setenv("DEMO_READ_ONLY", "true")
+	if !DemoReadOnlyEnabled() {
+		t.Fatal("expected the demo to be read-only when DEMO_READ_ONLY=true")
+	}
+	t.Setenv("DEMO_READ_ONLY", "false")
+	if DemoReadOnlyEnabled() {
+		t.Fatal("expected the server to accept writes when DEMO_READ_ONLY=false")
+	}
+}

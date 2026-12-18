@@ -18,11 +18,17 @@ var demoAllowedWrites = map[string]bool{
 	"/demo-ml/feedback": true,
 }
 
+// DemoReadOnlyEnabled reports whether the server runs as a read-only demo. Code paths that
+// do not go through the HTTP middleware (the chat WebSocket) check it before writing.
+func DemoReadOnlyEnabled() bool {
+	return strings.EqualFold(strings.TrimSpace(os.Getenv("DEMO_READ_ONLY")), "true")
+}
+
 // ReadOnlyDemo turns the whole API read-only when DEMO_READ_ONLY=true.
 // Visitors can sign in with the sample accounts and look at everything,
 // but every create, update and delete request is refused.
 func ReadOnlyDemo() gin.HandlerFunc {
-	enabled := strings.EqualFold(strings.TrimSpace(os.Getenv("DEMO_READ_ONLY")), "true")
+	enabled := DemoReadOnlyEnabled()
 
 	return func(c *gin.Context) {
 		if !enabled {

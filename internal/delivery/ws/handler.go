@@ -2,6 +2,7 @@ package ws
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -9,6 +10,7 @@ import (
 	"github.com/gorilla/websocket"
 
 	iusecase "Hospital-Referral-System/internal/domain/interfaces/usecase"
+	"Hospital-Referral-System/internal/infrastructure/middleware"
 	infraWS "Hospital-Referral-System/internal/infrastructure/ws"
 	"Hospital-Referral-System/internal/pkg/auth"
 )
@@ -71,6 +73,11 @@ func (h *Handler) ServeWS(c *gin.Context) {
 		Send:         make(chan []byte, 256),
 		Hub:          h.hub,
 		OnChatMessage: func(ctx context.Context, senderID, receiverID uuid.UUID, referralID *uuid.UUID, content string) error {
+			// Chat messages arrive over the socket, not through the HTTP middleware, so the
+			// read-only demo is enforced here too.
+			if middleware.DemoReadOnlyEnabled() {
+				return errors.New("This is a read-only demo. Changes are turned off.")
+			}
 			_, err := h.chatUC.SendMessage(ctx, senderID, receiverID, referralID, content)
 			return err
 		},

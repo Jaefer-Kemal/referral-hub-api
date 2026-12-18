@@ -38,12 +38,16 @@ if [ "${DEMO_BOOTSTRAP:-false}" = "true" ]; then
     BASE_URL="http://localhost:$SEED_PORT" ./demoseed
     # Spread the sample referrals over the past two weeks so dates and charts look real.
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/demo-timeline.sql
+    # Remember the day the dates were set (see demo-refresh.sql).
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/demo-refresh.sql || echo "Date anchor skipped."
     kill "$seed_pid"
     wait "$seed_pid" 2>/dev/null || true
     trap - EXIT
     echo "Demo data loaded."
   else
-    echo "Database already has $referrals referrals; leaving it as it is."
+    echo "Database already has $referrals referrals; leaving the data as it is."
+    # Move the sample dates forward so "today" and "tomorrow" stay true.
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f scripts/demo-refresh.sql || echo "Date refresh skipped."
   fi
 fi
 

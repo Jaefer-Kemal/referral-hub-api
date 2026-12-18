@@ -169,7 +169,7 @@ All accounts use the password in `SEED_USER_PASSWORD` (default **`password123`**
 | **Receptionist** | `reception.sp@hospital.et` | Etagegn Bekele |
 | **Dept Head** | `depthead.sp@hospital.et` | Henok Tilahun |
 
-### 🏥 ALERT Comprehensive Specialized Hospital
+### 🏥 Meskerem Comprehensive Specialized Hospital
 | Role | Email | Name |
 | :--- | :--- | :--- |
 | **Referring Doctor** | `doctor.bl@hospital.et` | Samuel Gebremedhin |
@@ -209,3 +209,12 @@ All accounts use the password in `SEED_USER_PASSWORD` (default **`password123`**
 └── test/               # Integration tests & E2E suite
 ```
 
+## Public demo (Render)
+
+`render.yaml` and `scripts/demo-start.sh` run a read-only demo with fictional patients.
+
+- **Read-only:** `DEMO_READ_ONLY=true` refuses every request that changes data, except sign-in, refresh and sign-out. Chat messages sent over the WebSocket are refused too.
+- **First start:** with `DEMO_BOOTSTRAP=true` and an empty database, the container loads the hospitals and staff, the ICD-10 codes and 42 sample referrals (`cmd/demoseed`), spreads them over the past two weeks (`scripts/demo-timeline.sql`) and remembers the day (`demo_clock`).
+- **Every later start:** `scripts/demo-refresh.sql` moves the sample dates forward by the days that have passed, so "arrived today" and "scheduled tomorrow" stay true.
+- **AI scores:** `DEMO_SAMPLE_SCORES=true` uses a built-in stand-in for the scoring service. The scores are samples and are labelled as such.
+- **Sign-in:** every sample account uses `SEED_USER_PASSWORD`. The front end needs the same value in `NEXT_PUBLIC_DEMO_PASSWORD`.
