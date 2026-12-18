@@ -4,7 +4,7 @@
 # After that the data is kept; restarts never reset it.
 services:
   - type: web
-    name: referral-hub-api
+    name: referral-hub-demo-api
     runtime: docker
     plan: free
     region: frankfurt
@@ -16,7 +16,7 @@ services:
       - key: REDIS_URL
         fromService:
           type: keyvalue
-          name: referral-hub-redis
+          name: referral-hub-demo-redis
           property: connectionString
       - key: ALLOWED_ORIGINS # the front end's address, e.g. https://referral-hub-demo.vercel.app
         sync: false
@@ -42,7 +42,7 @@ services:
         value: "false"
 
   - type: keyvalue
-    name: referral-hub-redis
+    name: referral-hub-demo-redis
     plan: free
     region: frankfurt
     maxmemoryPolicy: allkeys-lru
